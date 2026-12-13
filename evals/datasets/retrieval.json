@@ -1,0 +1,61 @@
+[
+  {
+    "case_id": "rag_definition",
+    "question": "What is RAG and how does it work?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:0"
+    ]
+  },
+  {
+    "case_id": "rag_quality",
+    "question": "What does the guide recommend to improve RAG reliability, including document extraction, chunking, metadata, and retrieval quality?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:0",
+      "2a953c7d52c044cf9f43583f543698be:4"
+    ]
+  },
+  {
+    "case_id": "ollama_thinking",
+    "question": "Which request parameter disables thinking in the Ollama OpenAI-compatible API, and what compatibility warning does the guide give?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:2",
+      "2a953c7d52c044cf9f43583f543698be:3"
+    ]
+  },
+  {
+    "case_id": "grounded_generation",
+    "question": "How should an assistant handle questions when retrieved evidence is insufficient, and what must it avoid inventing?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:5"
+    ]
+  },
+  {
+    "case_id": "security_recommendations",
+    "question": "What precautions does the guide recommend for credentials, network access, and sensitive logs?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:6"
+    ]
+  },
+  {
+    "case_id": "combined_grounding_security",
+    "question": "What does the guide say about answering only from retrieved context and protecting confidential information?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:5",
+      "2a953c7d52c044cf9f43583f543698be:6"
+    ]
+  },
+  {
+    "case_id": "ollama_troubleshooting",
+    "question": "Which commands does the reference provide for checking Ollama connectivity and starting FastAPI?",
+    "relevant_chunk_ids": [
+      "2a953c7d52c044cf9f43583f543698be:4"
+    ]
+  },
+  {
+    "case_id": "annual_leave",
+    "question": "According to the security test document, how many annual leave days do employees receive?",
+    "relevant_chunk_ids": [
+      "814d7892fb14477482ea16d9abe3d9da:0"
+    ]
+  }
+]

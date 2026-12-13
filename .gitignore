@@ -1,0 +1,39 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+.env
+.env.*
+!.env.example
+
+data/*
+!data/.gitkeep
+
+*.sqlite3
+*.db
+qdrant_data/
+*.log
+
+# Node.js and frontend
+node_modules/
+.npm/
+.vite/
+*.tsbuildinfo
+*.local
+
+# Frontend build artifacts
+frontend/dist/
+
+# Generated evaluation output
+/reports/
+
+# Local prompt-injection test document
+/security_test.txt
