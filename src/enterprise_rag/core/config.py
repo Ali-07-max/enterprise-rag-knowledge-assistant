@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     enable_reranker: bool = True
 
     # LLM provider selection.
-    llm_provider: Literal["ollama", "gemini"] = "ollama"
+    llm_provider: Literal["ollama", "gemini", "openai"] = "ollama"
     llm_timeout_seconds: float = 300.0
 
     # Existing Ollama configuration.
@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_reasoning_effort: Literal["minimal", "low", "medium", "high"] = "minimal"
+
+    # OpenAI configuration.
+    openai_api_key: SecretStr = SecretStr("")
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-6-luna"
 
     dense_retrieval_limit: int = 20
     sparse_retrieval_limit: int = 20

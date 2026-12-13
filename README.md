@@ -18,7 +18,7 @@ grounded answers, and returning verified source citations.
 - SQLite document registry and chunk metadata.
 - Grounded LLM answer generation.
 - Citation extraction, validation, and normalization.
-- Gemini and Ollama provider configurations.
+- Ollama, Google Gemini, and OpenAI provider configurations.
 
 ### Frontend
 - React and TypeScript.
@@ -68,6 +68,24 @@ See:
 - `docs/`
 - `HANDOFF.md`
 
+## LLM Provider Configuration
+
+The LLM provider is selected through the `LLM_PROVIDER` setting
+in your `.env` file. Supported providers are:
+
+| Provider | Setting | Required configuration |
+|---|---|---|
+| Ollama | `LLM_PROVIDER=ollama` | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` |
+| Gemini | `LLM_PROVIDER=gemini` | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| OpenAI | `LLM_PROVIDER=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
+
+The default OpenAI endpoint is `https://api.openai.com/v1`.
+The default OpenAI model is `gpt-6-luna`. Both can be overridden
+through environment variables.
+
+Only the configuration for the selected provider is required.
+Keep API keys in `.env`; never commit real credentials.
+
 ## Prerequisites
 
 - Python 3.14
@@ -75,7 +93,7 @@ See:
 - Node.js and npm
 - Docker Desktop or a Docker-compatible environment
 - Qdrant
-- An LLM provider: Gemini or Ollama
+- An LLM provider: Ollama, Gemini, or OpenAI API access
 
 ## Local Development
 

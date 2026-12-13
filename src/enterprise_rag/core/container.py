@@ -6,7 +6,8 @@ from qdrant_client import QdrantClient
 
 from enterprise_rag.core.config import Settings
 from enterprise_rag.ingestion.service import DocumentIngestionService
-from enterprise_rag.llm.client import OpenAICompatibleLLM
+from enterprise_rag.llm.base import LLMProvider
+from enterprise_rag.llm.factory import create_llm_provider
 from enterprise_rag.llm.service import RAGChatService
 from enterprise_rag.retrieval.bm25 import BM25Index
 from enterprise_rag.retrieval.embeddings import FastEmbedder
@@ -27,7 +28,7 @@ class RuntimeServices:
     ingestion: DocumentIngestionService
     retriever: HybridRetriever
     chat: RAGChatService
-    llm: OpenAICompatibleLLM
+    llm: LLMProvider
 
     def close(self) -> None:
         """Release external resources."""
@@ -96,28 +97,7 @@ def build_runtime(settings: Settings) -> RuntimeServices:
         reranker=reranker,
     )
 
-    if settings.llm_provider == "gemini":
-        gemini_api_key = settings.gemini_api_key.get_secret_value().strip()
-
-        if not gemini_api_key:
-            raise ValueError("GEMINI_API_KEY must be configured when LLM_PROVIDER=gemini.")
-
-        llm = OpenAICompatibleLLM(
-            base_url=settings.gemini_base_url,
-            api_key=gemini_api_key,
-            model=settings.gemini_model,
-            timeout=settings.llm_timeout_seconds,
-            reasoning_effort=settings.gemini_reasoning_effort,
-        )
-    else:
-        llm = OpenAICompatibleLLM(
-            base_url=settings.llm_base_url,
-            api_key=settings.llm_api_key,
-            model=settings.llm_model,
-            timeout=settings.llm_timeout_seconds,
-            extra_body={"reasoning_effort": "none"},
-        )
-
+    llm = create_llm_provider(settings)
     chat = RAGChatService(
         retriever=retriever,
         llm=llm,
