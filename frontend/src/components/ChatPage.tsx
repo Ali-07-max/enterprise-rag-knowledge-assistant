@@ -1,3 +1,4 @@
+import MarkdownContent from './MarkdownContent'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   AlertCircle,
@@ -299,9 +300,13 @@ export default function ChatPage() {
                   {message.role === 'user' ? 'You' : 'Assistant'}
                 </p>
 
-                <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                  {message.content}
-                </p>
+                {message.role === 'assistant' ? (
+                  <MarkdownContent content={message.content} />
+                ) : (
+                  <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                    {message.content}
+                  </p>
+                )}
 
                 {message.role === 'assistant' && message.abstained && (
                   <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
