@@ -30,7 +30,8 @@ class Settings(BaseSettings):
     qdrant_api_key: SecretStr = SecretStr("")
     qdrant_collection: str = "enterprise_knowledge"
     qdrant_timeout: float = 10.0
-
+    # Frontend CORS configuration.
+    cors_allowed_origins: list[str] = ["http://localhost:5173"]
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dimensions: int = 384
 

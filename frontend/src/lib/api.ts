@@ -6,7 +6,10 @@ import type {
   HealthResponse,
 } from '../types/api'
 
-const API_PREFIX = '/api/v1'
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+
+const API_PREFIX = `${API_BASE_URL}/api/v1`
 
 export class ApiError extends Error {
   readonly status: number
@@ -78,7 +81,7 @@ async function requestJson<T>(
 
 export const api = {
   getHealth(): Promise<HealthResponse> {
-    return requestJson<HealthResponse>('/healthz')
+    return requestJson<HealthResponse>(`${API_BASE_URL}/healthz`)
   },
 
   getDocuments(): Promise<DocumentRecord[]> {

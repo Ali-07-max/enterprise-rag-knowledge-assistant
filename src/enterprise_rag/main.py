@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from enterprise_rag.api.routes.chat import router as chat_router
 from enterprise_rag.api.routes.documents import router as documents_router
@@ -14,9 +15,10 @@ from enterprise_rag.core.container import build_runtime
 def create_app() -> FastAPI:
     """Create the application and manage shared service lifecycles."""
 
+    settings = Settings()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        settings = Settings()
         services = build_runtime(settings)
         app.state.services = services
 
@@ -36,6 +38,14 @@ def create_app() -> FastAPI:
         ),
         version="0.1.0",
         lifespan=lifespan,
+    )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Accept", "Content-Type"],
     )
 
     application.include_router(health_router)
