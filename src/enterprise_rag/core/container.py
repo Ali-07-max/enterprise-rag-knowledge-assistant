@@ -15,6 +15,7 @@ from enterprise_rag.retrieval.hybrid import HybridRetriever
 from enterprise_rag.retrieval.indexing import KnowledgeIndexer
 from enterprise_rag.retrieval.reranker import CrossEncoderReranker
 from enterprise_rag.storage.qdrant_store import QdrantVectorStore
+from enterprise_rag.storage.registry import DocumentRegistry
 from enterprise_rag.storage.sqlite_registry import SQLiteRegistry
 
 
@@ -23,7 +24,7 @@ class RuntimeServices:
     """Resources shared by the application's API routes."""
 
     settings: Settings
-    registry: SQLiteRegistry
+    registry: DocumentRegistry
     qdrant_client: QdrantClient
     ingestion: DocumentIngestionService
     retriever: HybridRetriever

@@ -7,7 +7,7 @@ from uuid import uuid4
 from enterprise_rag.ingestion.chunking import chunk_document
 from enterprise_rag.ingestion.parsers import SUPPORTED_TYPES, parse_document
 from enterprise_rag.retrieval.indexing import KnowledgeIndexer
-from enterprise_rag.storage.sqlite_registry import SQLiteRegistry
+from enterprise_rag.storage.registry import DocumentRegistry
 
 
 class DocumentIngestionService:
@@ -15,7 +15,7 @@ class DocumentIngestionService:
 
     def __init__(
         self,
-        registry: SQLiteRegistry,
+        registry: DocumentRegistry,
         indexer: KnowledgeIndexer,
         upload_directory: str | Path,
         chunk_size: int = 1000,
