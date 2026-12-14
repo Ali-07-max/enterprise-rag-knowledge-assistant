@@ -1,7 +1,9 @@
 """Tests for Qdrant vector storage."""
 
+from unittest.mock import patch
+
 import pytest
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 
 from enterprise_rag.ingestion.schemas import DocumentChunk
 from enterprise_rag.storage.qdrant_store import QdrantVectorStore
@@ -102,3 +104,39 @@ def test_delete_document(vector_store):
 
     assert len(results) == 1
     assert results[0].document_id == "doc-2"
+def test_ensure_collection_creates_document_id_index(vector_store):
+    with patch.object(
+        vector_store.client,
+        "create_payload_index",
+    ) as create_payload_index:
+        vector_store.ensure_collection()
+
+    create_payload_index.assert_called_once_with(
+        collection_name=vector_store.collection_name,
+        field_name="document_id",
+        field_schema=models.PayloadSchemaType.KEYWORD,
+        wait=True,
+    )
+
+
+def test_ensure_collection_adds_index_to_existing_collection(vector_store):
+    vector_store.client.create_collection(
+        collection_name=vector_store.collection_name,
+        vectors_config=models.VectorParams(
+            size=3,
+            distance=models.Distance.COSINE,
+        ),
+    )
+
+    with patch.object(
+        vector_store.client,
+        "create_payload_index",
+    ) as create_payload_index:
+        vector_store.ensure_collection()
+
+    create_payload_index.assert_called_once_with(
+        collection_name=vector_store.collection_name,
+        field_name="document_id",
+        field_schema=models.PayloadSchemaType.KEYWORD,
+        wait=True,
+    )

@@ -26,19 +26,34 @@ class QdrantVectorStore:
         self.vector_size = vector_size
 
     def ensure_collection(self) -> None:
-        """Create the collection if it does not exist."""
+        """Create the collection and ensure required payload indexes."""
 
-        if self.client.collection_exists(self.collection_name):
+        if not self.client.collection_exists(self.collection_name):
+            self.client.create_collection(
+                collection_name=self.collection_name,
+                vectors_config=models.VectorParams(
+                    size=self.vector_size,
+                    distance=models.Distance.COSINE,
+                ),
+            )
+
+        self._ensure_document_id_index()
+
+    def _ensure_document_id_index(self) -> None:
+        """Ensure document_id has a keyword payload index."""
+
+        collection_info = self.client.get_collection(self.collection_name)
+        payload_schema = collection_info.payload_schema or {}
+
+        if "document_id" in payload_schema:
             return
 
-        self.client.create_collection(
+        self.client.create_payload_index(
             collection_name=self.collection_name,
-            vectors_config=models.VectorParams(
-                size=self.vector_size,
-                distance=models.Distance.COSINE,
-            ),
+            field_name="document_id",
+            field_schema=models.PayloadSchemaType.KEYWORD,
+            wait=True,
         )
-
     @staticmethod
     def _point_id(chunk_id: str) -> str:
         """Generate a stable UUID from the application chunk ID."""
@@ -138,6 +153,8 @@ class QdrantVectorStore:
 
         if not self.client.collection_exists(self.collection_name):
             return
+
+        self._ensure_document_id_index()
 
         self.client.delete(
             collection_name=self.collection_name,
