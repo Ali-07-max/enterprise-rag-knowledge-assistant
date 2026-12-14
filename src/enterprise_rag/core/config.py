@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     app_name: str = "Enterprise RAG Knowledge Assistant"
 
     sqlite_path: Path = Path("./data/metadata.sqlite3")
+    # Document metadata database selection.
+    registry_backend: Literal["sqlite", "postgres"] = "sqlite"
+    postgres_dsn: SecretStr = SecretStr("")
+    postgres_connect_timeout: int = 10
     upload_directory: Path = Path("./data/uploads")
     max_file_bytes: int = 20 * 1024 * 1024
 

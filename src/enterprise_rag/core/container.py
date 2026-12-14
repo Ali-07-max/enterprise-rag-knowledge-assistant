@@ -16,7 +16,7 @@ from enterprise_rag.retrieval.indexing import KnowledgeIndexer
 from enterprise_rag.retrieval.reranker import CrossEncoderReranker
 from enterprise_rag.storage.qdrant_store import QdrantVectorStore
 from enterprise_rag.storage.registry import DocumentRegistry
-from enterprise_rag.storage.sqlite_registry import SQLiteRegistry
+from enterprise_rag.storage.registry_factory import create_registry
 
 
 @dataclass(slots=True)
@@ -41,7 +41,7 @@ class RuntimeServices:
 def build_runtime(settings: Settings) -> RuntimeServices:
     """Initialize databases, models, indexes, and application services."""
 
-    registry = SQLiteRegistry(settings.sqlite_path)
+    registry = create_registry(settings)
     registry.initialize()
 
     qdrant_client = QdrantClient(
