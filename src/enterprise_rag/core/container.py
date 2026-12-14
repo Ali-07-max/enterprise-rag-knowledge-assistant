@@ -44,8 +44,19 @@ def build_runtime(settings: Settings) -> RuntimeServices:
     registry = create_registry(settings)
     registry.initialize()
 
+    qdrant_api_key = settings.qdrant_api_key.get_secret_value().strip()
+
+    if (
+        "cloud.qdrant.io" in settings.qdrant_url
+        and not qdrant_api_key
+    ):
+        raise ValueError(
+            "QDRANT_API_KEY is required when using Qdrant Cloud."
+        )
+
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
+        api_key=qdrant_api_key or None,
         timeout=settings.qdrant_timeout,
     )
 

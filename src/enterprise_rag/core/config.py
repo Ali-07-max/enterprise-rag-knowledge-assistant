@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     max_file_bytes: int = 20 * 1024 * 1024
 
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: SecretStr = SecretStr("")
     qdrant_collection: str = "enterprise_knowledge"
     qdrant_timeout: float = 10.0
 
