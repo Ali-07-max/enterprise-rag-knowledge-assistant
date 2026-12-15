@@ -23,14 +23,43 @@ def make_hit(
         rerank_score=rerank_score,
     )
 
+def test_greeting_with_question_uses_rag():
+    hit = make_hit(
+        "doc-1:0",
+        "Employees receive 20 annual leave days per year.",
+    )
 
+    service, llm = build_service(
+        [hit],
+        "Employees receive 20 annual leave days per year. [S1]",
+    )
+
+    result = service.ask("Hello, how many annual leave days do employees receive?")
+
+    assert result.abstained is False
+    assert len(result.citations) == 1
+    assert service.retriever.search_calls == 1
+    assert "Hello, how many annual leave days" in llm.last_prompt
 class FakeRetriever:
     def __init__(self, hits):
         self.hits = hits
+        self.search_calls = 0
 
     def search(self, query, candidate_limit, final_limit):
+        self.search_calls += 1
         return self.hits[:final_limit]
+def test_handles_simple_greeting_without_retrieval():
+    service, _ = build_service(
+        [],
+        "This should never be generated.",
+    )
 
+    result = service.ask("Hello!")
+
+    assert result.abstained is False
+    assert result.citations == ()
+    assert "Hello!" in result.answer
+    assert service.retriever.search_calls == 0
 
 class FakeLLM:
     def __init__(self, answer):
