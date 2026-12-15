@@ -117,3 +117,61 @@ def test_document_deletion_removes_all_representations(tmp_path):
 
     finally:
         client.close()
+
+class FailingSecondBatchEmbedder:
+    """Simulate an embedding failure after the first batch succeeds."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def embed_documents(self, texts):
+        self.calls += 1
+
+        if self.calls == 2:
+            raise RuntimeError("Simulated second-batch embedding failure.")
+
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+
+def test_ingestion_cleans_up_partial_index_when_batch_fails(tmp_path):
+    import pytest
+
+    service, registry, indexer, client = build_service(tmp_path)
+
+    embedder = FailingSecondBatchEmbedder()
+    indexer.embedder = embedder
+
+    try:
+        content = (
+            "Employees receive annual leave according to company policy. " * 20
+        ).encode()
+
+        with pytest.raises(
+            RuntimeError,
+            match="Simulated second-batch embedding failure",
+        ):
+            service.ingest_bytes(content, "large_handbook.txt")
+
+        # The first batch succeeded; the second batch failed.
+        assert embedder.calls == 2
+
+        # The document should remain registered as failed, not ready.
+        documents = registry.list_documents()
+
+        assert len(documents) == 1
+        failed_document = documents[0]
+
+        assert failed_document["status"] == "failed"
+
+        # Previously uploaded Qdrant vectors must be deleted.
+        stored_points = client.count(
+            collection_name="ingestion_test",
+            exact=True,
+        )
+        assert stored_points.count == 0
+
+        # No partially indexed chunks should remain in BM25.
+        assert len(indexer.bm25_index) == 0
+
+    finally:
+        client.close()

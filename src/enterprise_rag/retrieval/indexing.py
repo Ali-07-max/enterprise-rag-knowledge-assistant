@@ -9,31 +9,47 @@ from enterprise_rag.storage.qdrant_store import QdrantVectorStore
 
 
 class KnowledgeIndexer:
-    """Index chunks in both the dense and BM25 retrieval systems."""
+    """Index chunks in dense and BM25 retrieval systems using bounded batches."""
 
     def __init__(
         self,
         embedder: FastEmbedder,
         vector_store: QdrantVectorStore,
         bm25_index: BM25Index,
+        batch_size: int = 4,
     ) -> None:
+        if batch_size < 1:
+            raise ValueError("Batch size must be greater than zero.")
+
         self.embedder = embedder
         self.vector_store = vector_store
         self.bm25_index = bm25_index
+        self.batch_size = batch_size
 
     def index_chunks(self, chunks: Sequence[DocumentChunk]) -> None:
-        """Generate vectors and index chunks in both search systems."""
+        """Embed and upsert chunks in small batches."""
 
         if not chunks:
             return
 
-        texts = [chunk.text for chunk in chunks]
-        vectors = self.embedder.embed_documents(texts)
+        # Process only a small number of chunks at a time.
+        for start in range(0, len(chunks), self.batch_size):
+            batch_chunks = chunks[start : start + self.batch_size]
+            texts = [chunk.text for chunk in batch_chunks]
 
-        if len(vectors) != len(chunks):
-            raise ValueError("Embedding model returned an unexpected vector count.")
+            vectors = self.embedder.embed_documents(texts)
 
-        self.vector_store.upsert_chunks(chunks, vectors)
+            if len(vectors) != len(batch_chunks):
+                raise ValueError(
+                    "Embedding model returned an unexpected vector count."
+                )
+
+            self.vector_store.upsert_chunks(batch_chunks, vectors)
+
+            # Release temporary embedding data before processing the next batch.
+            del vectors, texts, batch_chunks
+
+        # Update BM25 only after every dense batch has been stored successfully.
         self.bm25_index.add_chunks(chunks)
 
     def delete_document(self, document_id: str) -> None:
