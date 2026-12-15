@@ -158,11 +158,13 @@ function App() {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-indigo-500" />
               <span className="text-xs font-semibold text-slate-700">
-                Local development
+                {import.meta.env.DEV ? 'Local development' : 'Cloud deployment'}
               </span>
             </div>
             <p className="mt-2 text-[11px] leading-5 text-slate-500">
-              Running in your local development environment.
+              {import.meta.env.DEV
+                ? 'Running in your local development environment.'
+                : 'Running in your deployed cloud environment.'}
             </p>
           </div>
           <p className="px-2 pt-4 text-[10px] text-slate-400">
