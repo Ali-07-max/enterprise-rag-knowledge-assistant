@@ -1,5 +1,7 @@
 """Tests for BM25, RRF, and hybrid retrieval."""
 
+from dataclasses import replace
+
 import pytest
 from qdrant_client import QdrantClient
 
@@ -59,7 +61,7 @@ def test_bm25_retrieves_keyword_relevant_chunks():
 
     assert results
     assert results[0].document_id == "doc-1"
-
+    assert results[0].bm25_score is not None
 
 def test_bm25_returns_empty_for_unmatched_query():
     index = BM25Index()
@@ -101,6 +103,33 @@ def test_rrf_prioritizes_results_found_by_both_retrievers():
     assert results[0].chunk_id == "doc-b:0"
     assert results[0].score > results[1].score
 
+def test_rrf_preserves_original_retrieval_scores():
+    dense_hit = replace(
+        make_hit("doc-1:0"),
+        score=0.91,
+        dense_score=0.91,
+    )
+
+    bm25_hit = replace(
+        make_hit("doc-1:0"),
+        score=4.75,
+        bm25_score=4.75,
+    )
+
+    results = reciprocal_rank_fusion(
+        [[dense_hit], [bm25_hit]],
+        k=60,
+        limit=5,
+    )
+
+    assert len(results) == 1
+
+    result = results[0]
+
+    assert result.dense_score == 0.91
+    assert result.bm25_score == 4.75
+    assert result.rrf_score is not None
+    assert result.score == result.rrf_score
 
 def test_rrf_rejects_invalid_parameters():
     with pytest.raises(ValueError):
@@ -168,7 +197,13 @@ def test_end_to_end_hybrid_retrieval():
 
     assert results
     assert results[0].document_id == "doc-1"
+    # Verify retrieval signals survive the complete hybrid pipeline.
+    assert results[0].dense_score is not None
+    assert results[0].bm25_score is not None
+    assert results[0].rrf_score is not None
 
+    # Legacy score represents the fused ranking score.
+    assert results[0].score == results[0].rrf_score
     indexer.delete_document("doc-1")
 
     results_after_deletion = retriever.search(

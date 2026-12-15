@@ -90,6 +90,7 @@ class BM25Index:
                 page_number=self._indexed_chunks[index].page_number,
                 chunk_index=self._indexed_chunks[index].chunk_index,
                 score=score,
+                bm25_score=score,
             )
             for index, score in candidates[:limit]
         ]

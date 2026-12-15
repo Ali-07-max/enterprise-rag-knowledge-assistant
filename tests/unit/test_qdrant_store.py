@@ -70,7 +70,7 @@ def test_upsert_and_semantic_search(vector_store):
     assert results[0].filename == "handbook.pdf"
     assert results[0].page_number == 3
     assert results[0].score > results[1].score
-
+    assert results[0].dense_score == results[0].score
 
 def test_reject_mismatched_chunk_and_vector_counts(vector_store):
     chunk = make_chunk("doc-1:0", "doc-1", "Some content")

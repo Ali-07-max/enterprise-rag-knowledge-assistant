@@ -12,10 +12,10 @@ def reciprocal_rank_fusion(
     limit: int = 10,
 ) -> list[SearchHit]:
     """
-    Combine ranked result lists using Reciprocal Rank Fusion.
+    Combine ranked result lists while preserving original retrieval scores.
 
-    Raw retrieval scores are deliberately ignored. Only ranking positions
-    contribute to the final fusion score.
+    RRF uses ranking positions to calculate fusion scores. Original
+    dense and BM25 scores remain available independently.
     """
 
     if k <= 0:
@@ -27,6 +27,9 @@ def reciprocal_rank_fusion(
     fused_scores: dict[str, float] = {}
     representative_hits: dict[str, SearchHit] = {}
 
+    dense_scores: dict[str, float] = {}
+    bm25_scores: dict[str, float] = {}
+
     for results in result_lists:
         seen_in_list: set[str] = set()
 
@@ -36,9 +39,19 @@ def reciprocal_rank_fusion(
 
             seen_in_list.add(hit.chunk_id)
 
-            fused_scores[hit.chunk_id] = fused_scores.get(hit.chunk_id, 0.0) + 1.0 / (k + rank)
+            chunk_id = hit.chunk_id
 
-            representative_hits.setdefault(hit.chunk_id, hit)
+            fused_scores[chunk_id] = (
+                fused_scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
+            )
+
+            representative_hits.setdefault(chunk_id, hit)
+
+            if hit.dense_score is not None:
+                dense_scores.setdefault(chunk_id, hit.dense_score)
+
+            if hit.bm25_score is not None:
+                bm25_scores.setdefault(chunk_id, hit.bm25_score)
 
     ranked_ids = sorted(
         fused_scores,
@@ -52,6 +65,15 @@ def reciprocal_rank_fusion(
         replace(
             representative_hits[chunk_id],
             score=fused_scores[chunk_id],
+            dense_score=dense_scores.get(
+                chunk_id,
+                representative_hits[chunk_id].dense_score,
+            ),
+            bm25_score=bm25_scores.get(
+                chunk_id,
+                representative_hits[chunk_id].bm25_score,
+            ),
+            rrf_score=fused_scores[chunk_id],
         )
         for chunk_id in ranked_ids[:limit]
     ]

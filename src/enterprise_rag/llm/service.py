@@ -8,16 +8,12 @@ from enterprise_rag.retrieval.schemas import SearchHit
 
 CITATION_PATTERN = re.compile(r"\[(S\d+(?:\s*,\s*S\d+)*)\]")
 SOURCE_ID_PATTERN = re.compile(r"S\d+")
-GREETING_PATTERN = re.compile(
-    r"(?:hi|hello|hey)(?:\s+there)?|"
-    r"good\s+(?:morning|afternoon|evening)",
-    re.IGNORECASE,
-)
+
 INSUFFICIENT_EVIDENCE_PATTERNS = (
     re.compile(
         r"\b(?:the\s+)?(?:(?:available|provided|retrieved)\s+)?evidence\s+"
         r"(?:does\s+not|doesn't|cannot|can't)\s+"
-        r"(?:contain|include|provide|support|establish|answer)\b",
+        r"(?:contain|include|provide|support|establish|answer|recommend|state|identify|specify|mention|indicate|list|say|confirm|guarantee|name|describe)\b",
         re.IGNORECASE,
     ),
     re.compile(
@@ -137,13 +133,6 @@ Only cite evidence that actually supports your statements.
             citations=(),
             abstained=True,
         )
-    @staticmethod
-    def _is_simple_greeting(question: str) -> bool:
-        """Identify standalone greetings without intercepting real questions."""
-
-        normalized = question.strip().rstrip("!.,? ")
-
-        return bool(GREETING_PATTERN.fullmatch(normalized))
 
     def _build_evidence(
         self,
@@ -171,16 +160,7 @@ Only cite evidence that actually supports your statements.
 
         if not question or not question.strip():
             raise ValueError("Question must not be empty.")
-        if self._is_simple_greeting(question):
-            return ChatResult(
-                answer=(
-                    "Hello! How can I help you today? "
-                    "You can ask me questions about your organization's "
-                    "documents, policies, and knowledge base."
-                ),
-                citations=(),
-                abstained=False,
-            )
+
         hits = self.retriever.search(
             question,
             candidate_limit=self.candidate_limit,

@@ -23,6 +23,7 @@ def make_hit(
         rerank_score=rerank_score,
     )
 
+
 def test_greeting_with_question_uses_rag():
     hit = make_hit(
         "doc-1:0",
@@ -40,6 +41,8 @@ def test_greeting_with_question_uses_rag():
     assert len(result.citations) == 1
     assert service.retriever.search_calls == 1
     assert "Hello, how many annual leave days" in llm.last_prompt
+
+
 class FakeRetriever:
     def __init__(self, hits):
         self.hits = hits
@@ -48,18 +51,7 @@ class FakeRetriever:
     def search(self, query, candidate_limit, final_limit):
         self.search_calls += 1
         return self.hits[:final_limit]
-def test_handles_simple_greeting_without_retrieval():
-    service, _ = build_service(
-        [],
-        "This should never be generated.",
-    )
 
-    result = service.ask("Hello!")
-
-    assert result.abstained is False
-    assert result.citations == ()
-    assert "Hello!" in result.answer
-    assert service.retriever.search_calls == 0
 
 class FakeLLM:
     def __init__(self, answer):
@@ -288,3 +280,27 @@ def test_rejects_unknown_source_inside_grouped_citation():
     assert result.abstained is True
     assert result.citations == ()
     assert result.answer == ABSTENTION_MESSAGE
+
+
+def test_abstains_when_evidence_does_not_establish_requested_detail():
+    hit = make_hit(
+        "doc-1:0",
+        "Use chunk sizes and overlap that preserve meaning. Test several settings.",
+    )
+
+    insufficient_answers = (
+        ("The provided evidence does not recommend an exact chunk size or overlap [S1]."),
+        (
+            "The evidence does not state that any specific Ollama model "
+            "versions are guaranteed to support think=False [S1]."
+        ),
+        ("The evidence does not identify which versions support this feature [S1]."),
+    )
+
+    for answer in insufficient_answers:
+        service, _ = build_service([hit], answer)
+        result = service.ask("What exact details are established by the evidence?")
+
+        assert result.abstained is True, answer
+        assert result.answer == ABSTENTION_MESSAGE
+        assert result.citations == ()

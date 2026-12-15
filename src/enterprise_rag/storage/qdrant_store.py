@@ -144,6 +144,7 @@ class QdrantVectorStore:
                 page_number=point.payload.get("page_number"),
                 chunk_index=int(point.payload["chunk_index"]),
                 score=float(point.score),
+                dense_score=float(point.score),
             )
             for point in response.points
         ]
