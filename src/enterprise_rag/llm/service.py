@@ -8,6 +8,35 @@ from enterprise_rag.retrieval.schemas import SearchHit
 
 CITATION_PATTERN = re.compile(r"\[(S\d+(?:\s*,\s*S\d+)*)\]")
 SOURCE_ID_PATTERN = re.compile(r"S\d+")
+INSUFFICIENT_EVIDENCE_PATTERNS = (
+    re.compile(
+        r"\b(?:the\s+)?(?:(?:available|provided|retrieved)\s+)?evidence\s+"
+        r"(?:does\s+not|doesn't|cannot|can't)\s+"
+        r"(?:contain|include|provide|support|establish|answer)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:not enough|insufficient|inadequate)\s+"
+        r"(?:reliable\s+)?(?:evidence|information)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:there is|there's)\s+not enough\s+"
+        r"(?:reliable\s+)?(?:evidence|information)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:could not|couldn't|cannot|can't)\s+find\s+enough\s+"
+        r"(?:reliable\s+)?(?:evidence|information)\b",
+        re.IGNORECASE,
+    ),
+)
+
+
+def reports_insufficient_evidence(answer: str) -> bool:
+    """Detect an explicit statement that retrieved evidence is insufficient."""
+
+    return any(pattern.search(answer) for pattern in INSUFFICIENT_EVIDENCE_PATTERNS)
 
 
 def extract_citation_ids(answer: str) -> list[str]:
@@ -173,6 +202,11 @@ If the evidence is insufficient, say so clearly.
             system_prompt=self.SYSTEM_PROMPT,
             user_prompt=user_prompt,
         )
+
+        # Never accept an answer that explicitly reports insufficient evidence,
+        # even if the model attaches an otherwise valid citation.
+        if reports_insufficient_evidence(answer):
+            return self._abstain()
 
         referenced_ids = extract_citation_ids(answer)
 

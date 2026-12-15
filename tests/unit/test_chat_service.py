@@ -119,18 +119,23 @@ def test_abstains_when_no_evidence_exists():
 def test_abstains_when_llm_reports_insufficient_evidence():
     hit = make_hit(
         "doc-1:0",
-        "The handbook describes employee leave policies.",
+        "The database stores document metadata and chunks.",
     )
 
     service, _ = build_service(
         [hit],
-        "The provided evidence does not contain this information.",
+        (
+            "The provided evidence does not contain information "
+            "about the company's annual revenue in 2025 or its "
+            "net profit [S1]."
+        ),
     )
 
-    result = service.ask("What was the company's revenue last year?")
+    result = service.ask("What was the company's annual revenue in 2025?")
 
     assert result.abstained is True
     assert result.answer == ABSTENTION_MESSAGE
+    assert result.citations == ()
 
 
 def test_optional_rerank_threshold():
