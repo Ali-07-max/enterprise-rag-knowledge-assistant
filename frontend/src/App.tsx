@@ -51,22 +51,27 @@ function App() {
 
   const activeItem =
     navigation.find((item) => item.id === activePage) ?? navigation[0]
-
+  const isChatPage = activePage === 'chat'
   function navigateTo(page: PageId) {
     setActivePage(page)
     setMobileNavOpen(false)
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
-      {mobileNavOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation overlay"
-          className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
-          onClick={() => setMobileNavOpen(false)}
-        />
-      )}
+    <div
+    className={`bg-[#f7f8fc] text-slate-900 ${
+      isChatPage ? 'h-dvh overflow-hidden' : 'min-h-screen'
+      }`}
+      >
+        {mobileNavOpen && (
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+
 
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${
@@ -166,8 +171,9 @@ function App() {
         </div>
       </aside>
 
-      <main className="min-h-screen lg:pl-[264px]">
-        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-7 lg:px-10">
+      <main
+  className={isChatPage ? 'flex h-full min-h-0 flex-col overflow-hidden lg:pl-[264px]': 'min-h-screen lg:pl-[264px]'}>
+        <header className={`z-20 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-3 backdrop-blur-md sm:px-7 lg:px-10 ${isChatPage ? 'relative' : 'sticky top-0'}`}>
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -202,7 +208,7 @@ function App() {
                     : 'bg-amber-500'
               }`}
             />
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="hidden text-[11px] font-semibold text-slate-500 sm:inline">
               {healthStatus === 'online'
                 ? 'Backend connected'
                 : healthStatus === 'offline'
@@ -212,7 +218,13 @@ function App() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+        <div
+        className={
+          isChatPage
+            ? 'mx-auto flex w-full max-w-[1440px] min-h-0 flex-1 flex-col px-3 py-3 sm:px-6 sm:py-4 lg:px-8'
+            : 'mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10'
+        }
+      >
           {activePage === 'overview' && (
             <OverviewPage
               onNavigate={navigateTo}
@@ -221,7 +233,11 @@ function App() {
               healthStatus={healthStatus}
             />
           )}
-          <div className={activePage === 'chat' ? 'block' : 'hidden'}>
+          <div
+            className={
+              activePage === 'chat' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'
+            }
+          >
             <ChatPage />
           </div>
           {activePage === 'documents' && (
