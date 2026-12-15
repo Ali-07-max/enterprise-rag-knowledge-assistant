@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from qdrant_client import QdrantClient
 
+from enterprise_rag.conversation.orchestrator import ConversationOrchestrator
 from enterprise_rag.core.config import Settings
 from enterprise_rag.ingestion.service import DocumentIngestionService
 from enterprise_rag.llm.base import LLMProvider
@@ -28,7 +29,7 @@ class RuntimeServices:
     qdrant_client: QdrantClient
     ingestion: DocumentIngestionService
     retriever: HybridRetriever
-    chat: RAGChatService
+    chat: ConversationOrchestrator
     llm: LLMProvider
 
     def close(self) -> None:
@@ -46,13 +47,8 @@ def build_runtime(settings: Settings) -> RuntimeServices:
 
     qdrant_api_key = settings.qdrant_api_key.get_secret_value().strip()
 
-    if (
-        "cloud.qdrant.io" in settings.qdrant_url
-        and not qdrant_api_key
-    ):
-        raise ValueError(
-            "QDRANT_API_KEY is required when using Qdrant Cloud."
-        )
+    if "cloud.qdrant.io" in settings.qdrant_url and not qdrant_api_key:
+        raise ValueError("QDRANT_API_KEY is required when using Qdrant Cloud.")
 
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
@@ -110,12 +106,17 @@ def build_runtime(settings: Settings) -> RuntimeServices:
     )
 
     llm = create_llm_provider(settings)
-    chat = RAGChatService(
+
+    knowledge_service = RAGChatService(
         retriever=retriever,
         llm=llm,
         candidate_limit=settings.candidate_limit,
         final_limit=settings.final_context_limit,
         min_rerank_score=settings.min_rerank_score,
+    )
+
+    chat = ConversationOrchestrator(
+        knowledge_service=knowledge_service,
     )
 
     return RuntimeServices(
